@@ -265,16 +265,21 @@
         container.innerHTML = filtered.map(u => {
           const s = calcStats(u);
           const initials = (u.name || 'S').trim().charAt(0).toUpperCase();
+          const phone = u.whatsapp || u.phone || '';
+          const digits = phone.toString().replace(/\D/g, '');
+          const waPhone = digits.startsWith('0') ? ('2' + digits) : digits;
+          const waUrl = phone ? `https://wa.me/${waPhone}` : '';
           return `
             <div class="admin-user-card">
               <div style="display:flex; align-items:center; gap:14px;">
                 <div style="width:46px; height:46px; border-radius:50%; background:rgba(88,204,2,0.15); border:2px solid var(--green); color:var(--green); display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900;">${initials}</div>
                 <div>
                   <div style="font-size:16px; font-weight:800;">${u.name || 'Student'} <span style="font-size:11px; background:rgba(255,255,255,0.08); padding:2px 8px; border-radius:6px; color:var(--text-muted);">${u.grade || 'Grade 10'} • ${u.program || 'STEM'}</span></div>
-                  <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">📱 ${u.phone || '—'} • 💎 ${s.xp} XP • 🔥 ${s.streak} • 🎯 ${s.completedLevels}</div>
+                  <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">📱 ${phone || '—'} • 💎 ${s.xp} XP • 🔥 ${s.streak} • 🎯 ${s.completedLevels}</div>
                 </div>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${waUrl ? `<a href="${waUrl}" target="_blank" class="btn-action" style="background:#25D366; color:#fff; text-decoration:none;">💬 واتساب</a>` : ''}
                 <button class="btn-action btn-blue btn-edit-grade" data-uid="${u.id}">✏️ تعديل الصف</button>
                 <button class="btn-action btn-red btn-del-user" data-uid="${u.id}" data-name="${u.name || 'Student'}">🗑️ حذف</button>
               </div>
