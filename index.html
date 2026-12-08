@@ -307,27 +307,53 @@
       async function loadUsers() {
         const container = document.getElementById('admin-users-list-container');
         if (container) {
-          container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">جاري تحميل بيانات الطلاب من Firestore... ⏳</div>`;
+          container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">جاري تحميل بيانات الطلاب... ⏳</div>`;
         }
+        const mergedMap = new Map();
+
+        // 1. Load from Firestore (new/synced Firebase users)
         try {
           const snap = await db.collection('users').get();
-          allUsers = snap.docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
-          document.getElementById('admin-stat-total-users').textContent = allUsers.length;
-          document.getElementById('admin-stat-stem-users').textContent = allUsers.filter(u => (u.program || 'STEM') === 'STEM').length;
-          document.getElementById('admin-stat-bac-users').textContent = allUsers.filter(u => u.program === 'Baccalaureate').length;
-          document.getElementById('admin-stat-total-xp').textContent = allUsers.reduce((acc, u) => acc + calcStats(u).xp, 0) + ' 💎';
-          if (allUsers.length === 0) {
-            if (container) {
-              container.innerHTML = `<div style="text-align:center; padding:40px; background:var(--card); border:1px solid var(--border); border-radius:16px; color:var(--text-muted);">لا يوجد طلاب مسجلون في Firestore بعد (0 طلاب).</div>`;
-            }
-            return;
-          }
-          renderUsers();
-        } catch (err) {
-          if (container) {
-            container.innerHTML = `<div style="text-align:center; padding:30px; background:var(--card); border:1.5px solid var(--red); border-radius:16px; color:var(--red);">تعذر جلب البيانات من Firestore: ${err.message || err}</div>`;
-          }
+          snap.docs.forEach(doc => {
+            const u = Object.assign({ id: doc.id, _source: 'firestore' }, doc.data());
+            mergedMap.set(doc.id, u);
+          });
+        } catch (fbErr) {
+          console.warn('Firestore users read warning:', fbErr.message || fbErr);
         }
+
+        // 2. Also load existing users from STEMlingo API (Upstash Redis)
+        try {
+          const res = await fetch('https://stem-lingo.vercel.app/api/leaderboard', { cache: 'no-store' });
+          const data = await res.json();
+          if (res.ok && data.success && Array.isArray(data.leaderboard)) {
+            data.leaderboard.forEach(u => {
+              const key = (u.name || u.id || '').trim().toLowerCase();
+              const alreadyInFirestore = Array.from(mergedMap.values()).some(
+                fu => (fu.name || '').trim().toLowerCase() === key || fu.id === u.id
+              );
+              if (!alreadyInFirestore) {
+                mergedMap.set(u.id || key, Object.assign({ _source: 'redis' }, u));
+              }
+            });
+          }
+        } catch (apiErr) {
+          console.warn('API leaderboard fetch warning:', apiErr.message || apiErr);
+        }
+
+        allUsers = Array.from(mergedMap.values());
+        document.getElementById('admin-stat-total-users').textContent = allUsers.length;
+        document.getElementById('admin-stat-stem-users').textContent = allUsers.filter(u => (u.program || 'STEM') === 'STEM').length;
+        document.getElementById('admin-stat-bac-users').textContent = allUsers.filter(u => u.program === 'Baccalaureate').length;
+        document.getElementById('admin-stat-total-xp').textContent = allUsers.reduce((acc, u) => acc + calcStats(u).xp, 0) + ' 💎';
+
+        if (allUsers.length === 0) {
+          if (container) {
+            container.innerHTML = `<div style="text-align:center; padding:40px; background:var(--card); border:1px solid var(--border); border-radius:16px; color:var(--text-muted);">لا يوجد طلاب مسجلون بعد (0 طلاب).</div>`;
+          }
+          return;
+        }
+        renderUsers();
       }
 
       auth.onAuthStateChanged(async (user) => {
