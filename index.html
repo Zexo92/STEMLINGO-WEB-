@@ -17,7 +17,6 @@
       --cyan: #31D7D0;
       --blue: #1CB0F6;
       --red: #FF4B4B;
-      --orange: #FF9F43;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,9 +27,15 @@
       padding: 24px 16px 60px;
       min-height: 100vh;
     }
-    .admin-shell {
-      max-width: 1120px;
-      margin: 0 auto;
+    .admin-shell { max-width: 1120px; margin: 0 auto; }
+    .admin-login-box {
+      max-width: 440px;
+      margin: 60px auto;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 28px;
+      text-align: center;
     }
     .admin-header {
       background: linear-gradient(135deg, rgba(255,200,0,0.16), rgba(88,204,2,0.10));
@@ -57,15 +62,8 @@
       padding: 18px;
       text-align: center;
     }
-    .admin-stat-val {
-      font-size: 30px;
-      font-weight: 900;
-    }
-    .admin-stat-lbl {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
+    .admin-stat-val { font-size: 30px; font-weight: 900; }
+    .admin-stat-lbl { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
     .admin-controls {
       background: var(--card);
       border: 1px solid var(--border);
@@ -83,29 +81,28 @@
       border: 1.5px solid var(--border);
       color: var(--text);
       outline: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      width: 100%;
+      font-size: 14px;
     }
-    .auth-input:focus {
-      border-color: var(--blue);
-    }
+    .auth-input:focus { border-color: var(--blue); }
     .btn-action {
       cursor: pointer;
       font-weight: 800;
       border: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      transition: opacity 0.15s ease;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
     }
-    .btn-action:hover { opacity: 0.9; }
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-    .btn-blue {
-      background: var(--blue);
-      color: #fff;
-    }
+    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-red { background: var(--red); color: #fff; }
     .filter-pill {
       background: rgba(255,255,255,0.06);
       color: var(--text-muted);
@@ -116,16 +113,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .filter-pill.active {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-    }
-    .admin-users-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .filter-pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .admin-users-list { display: flex; flex-direction: column; gap: 12px; }
     .admin-user-card {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -137,434 +126,260 @@
       flex-wrap: wrap;
       gap: 14px;
     }
-    .admin-login-overlay {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-    .admin-login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 2px solid var(--gold);
-      border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .admin-login-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .admin-login-field label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-    .admin-login-field input {
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      width: 100%;
-    }
-    .admin-login-error {
-      color: var(--red);
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      min-height: 18px;
-      text-align: center;
-    }
   </style>
 </head>
 <body>
-  <div id="admin-login-overlay" class="admin-login-overlay">
-    <form id="admin-login-form" class="admin-login-card">
-      <div style="text-align:center; margin-bottom:20px;">
-        <div style="width:58px; height:58px; margin:0 auto 12px; border-radius:16px; background:rgba(255,200,0,0.18); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:30px;">
-          🔐
-        </div>
-        <div style="font-size:20px; font-weight:900; color:var(--gold);">تسجيل دخول الإدارة</div>
-        <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">أدخل بيانات الأدمن للمتابعة</div>
-      </div>
+  <div class="admin-shell">
+    <div id="admin-login-view" class="admin-login-box">
+      <div style="font-size:44px; margin-bottom:8px;">👑</div>
+      <h1 style="margin:0 0 8px; color:var(--gold); font-size:22px;">تسجيل دخول الإدارة</h1>
+      <p style="margin:0 0 18px; color:var(--text-muted); font-size:13px;">
+        هذه الصفحة محمية بـ Firebase Auth ولا يمكن الدخول إلا بحساب يملك صلاحية <code>admin: true</code>.
+      </p>
+      <form id="admin-login-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="email" id="admin-email" class="auth-input" placeholder="البريد الإلكتروني للإدارة" required dir="ltr">
+        <input type="password" id="admin-password" class="auth-input" placeholder="كلمة المرور" required dir="ltr">
+        <button type="submit" class="btn-action btn-gold" id="btn-admin-login">دخول لوحة الإدارة 🔐</button>
+      </form>
+      <div id="admin-login-error" style="display:none; margin-top:12px; color:var(--red); font-size:13px; font-weight:700;"></div>
+    </div>
 
-      <div class="admin-login-field">
-        <label for="login-username">USER NAME</label>
-        <input type="text" id="login-username" class="auth-input" placeholder="أدخل اسم المستخدم" required autocomplete="username" dir="ltr">
-      </div>
-
-      <div class="admin-login-field">
-        <label for="login-password">PASS</label>
-        <input type="password" id="login-password" class="auth-input" placeholder="أدخل كلمة المرور" required autocomplete="current-password" dir="ltr">
-      </div>
-
-      <div class="admin-login-field">
-        <label for="login-num">NUM</label>
-        <input type="text" id="login-num" class="auth-input" placeholder="أدخل الرقم" required dir="ltr">
-      </div>
-
-      <div id="admin-login-error" class="admin-login-error"></div>
-
-      <button type="submit" class="btn-action btn-blue" style="width:100%; justify-content:center; padding:12px 16px; border-radius:12px; font-size:15px;">
-        دخول
-      </button>
-    </form>
-  </div>
-
-  <div class="admin-shell" id="admin-shell" style="display:none;">
-    <div class="admin-header">
-      <div style="display:flex; align-items:center; gap:14px;">
-        <div style="width:56px; height:56px; border-radius:16px; background:rgba(255,200,0,0.18); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:30px;">
-          👑
-        </div>
-        <div>
-          <div style="font-size:22px; font-weight:900; color:var(--gold); display:flex; align-items:center; gap:8px;">
-            <span>لوحة تحكم الإدارة — STEMlingo</span>
-            <span style="font-size:11px; background:var(--gold); color:#000; padding:2px 8px; border-radius:8px; font-weight:900;">ADMIN</span>
-          </div>
-          <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">
-            صفحة إدارة مستقلة خارج تطبيق الطلاب الرئيسي
+    <div id="admin-dashboard-view" style="display:none;">
+      <div class="admin-header">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="width:56px; height:56px; border-radius:16px; background:rgba(255,200,0,0.18); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:30px;">👑</div>
+          <div>
+            <div style="font-size:22px; font-weight:900; color:var(--gold); display:flex; align-items:center; gap:8px;">
+              <span>لوحة تحكم الإدارة — STEMlingo</span>
+              <span style="font-size:11px; background:var(--gold); color:#000; padding:2px 8px; border-radius:8px; font-weight:900;">FIREBASE ADMIN</span>
+            </div>
+            <div id="admin-user-label" style="font-size:13px; color:var(--text-muted); margin-top:4px;"></div>
           </div>
         </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-action btn-outline" id="btn-admin-refresh">🔄 تحديث</button>
+          <button class="btn-action btn-outline" id="btn-admin-export">💾 تصدير JSON</button>
+          <button class="btn-action btn-red" id="btn-admin-logout">🚪 خروج</button>
+        </div>
       </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn-action btn-outline" id="btn-admin-refresh" style="font-size:13px; padding:10px 16px; border-radius:12px;">
-          🔄 تحديث البيانات
-        </button>
-        <button class="btn-action btn-outline" id="btn-admin-export" style="font-size:13px; padding:10px 16px; border-radius:12px;">
-          💾 تصدير JSON
-        </button>
-        <button class="btn-action btn-outline" id="btn-admin-logout" style="font-size:13px; padding:10px 16px; border-radius:12px; border-color:var(--red); color:var(--red);">
-          🚪 خروج
-        </button>
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+          <div class="admin-stat-val" id="admin-stat-total-users" style="color:var(--green);">0</div>
+          <div class="admin-stat-lbl">إجمالي الطلاب</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-val" id="admin-stat-stem-users" style="color:var(--cyan);">0</div>
+          <div class="admin-stat-lbl">طلاب STEM</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-val" id="admin-stat-bac-users" style="color:var(--blue);">0</div>
+          <div class="admin-stat-lbl">طلاب الثانوية العامة</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-val" id="admin-stat-total-xp" style="color:var(--gold);">0 💎</div>
+          <div class="admin-stat-lbl">إجمالي الـ XP</div>
+        </div>
       </div>
-    </div>
 
-    <div class="admin-stats-grid">
-      <div class="admin-stat-card">
-        <div class="admin-stat-val" id="admin-stat-total-users" style="color:var(--green);">0</div>
-        <div class="admin-stat-lbl">إجمالي الطلاب المسجلين</div>
+      <div class="admin-controls">
+        <div style="flex:1; min-width:240px;">
+          <input type="text" id="admin-search-input" class="auth-input" placeholder="🔍 ابحث باسم الطالب أو رقمه...">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="admin-filter-pills">
+          <button class="filter-pill active" data-admin-filter="all">الكل</button>
+          <button class="filter-pill" data-admin-filter="STEM">STEM</button>
+          <button class="filter-pill" data-admin-filter="Baccalaureate">ثانوية عامة</button>
+          <button class="filter-pill" data-admin-filter="Grade 10">G10</button>
+          <button class="filter-pill" data-admin-filter="Grade 11">G11</button>
+          <button class="filter-pill" data-admin-filter="Grade 12">G12</button>
+        </div>
       </div>
-      <div class="admin-stat-card">
-        <div class="admin-stat-val" id="admin-stat-stem-users" style="color:var(--cyan);">0</div>
-        <div class="admin-stat-lbl">طلاب نظام STEM</div>
-      </div>
-      <div class="admin-stat-card">
-        <div class="admin-stat-val" id="admin-stat-bac-users" style="color:var(--blue);">0</div>
-        <div class="admin-stat-lbl">طلاب الثانوية العامة</div>
-      </div>
-      <div class="admin-stat-card">
-        <div class="admin-stat-val" id="admin-stat-total-xp" style="color:var(--gold);">0 💎</div>
-        <div class="admin-stat-lbl">إجمالي الـ XP المكتسب</div>
-      </div>
-    </div>
 
-    <div class="admin-controls">
-      <div style="flex:1; min-width:240px;">
-        <input type="text" id="admin-search-input" class="auth-input" placeholder="🔍 ابحث باسم الطالب..." style="padding:10px 14px; font-size:14px; border-radius:12px; width:100%;">
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input type="url" id="admin-server-url" class="auth-input" placeholder="🌐 رابط السيرفر (مثال: https://your-domain.vercel.app)" style="padding:9px 12px; font-size:13px; border-radius:10px; min-width:250px;" dir="ltr">
-        <button class="btn-action btn-blue" id="btn-admin-connect" style="font-size:12px; padding:9px 14px; border-radius:10px;">اتصال</button>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;" id="admin-filter-pills">
-        <button class="filter-pill active" data-admin-filter="all">الكل</button>
-        <button class="filter-pill" data-admin-filter="STEM">STEM</button>
-        <button class="filter-pill" data-admin-filter="Baccalaureate">ثانوية عامة</button>
-        <button class="filter-pill" data-admin-filter="Grade 10">G10</button>
-        <button class="filter-pill" data-admin-filter="Grade 11">G11</button>
-        <button class="filter-pill" data-admin-filter="Grade 12">G12</button>
-      </div>
-    </div>
-
-    <div id="admin-users-list-container" class="admin-users-list">
-      <div style="text-align:center; padding:40px; color:var(--text-muted);">
-        جاري تحميل بيانات الطلاب... ⏳
-      </div>
+      <div id="admin-users-list-container" class="admin-users-list"></div>
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="../firebase-config.js"></script>
   <script>
     (function () {
       'use strict';
 
-      // قائمة الأدمن المسموح لهم بالدخول (يمكن إضافة أي أدمن هنا)
-      const ADMINS = [
-        { username: 'Zexo92', pass: 'my name is zexo92', num: '01557240335' },
-        { username: 'Ruka', pass: '20928811', num: '01080703939' }
-      ];
-      const AUTH_STORAGE_KEY = 'stemlingo_admin_auth';
-
-      const loginOverlay = document.getElementById('admin-login-overlay');
-      const adminShell = document.getElementById('admin-shell');
-      const loginForm = document.getElementById('admin-login-form');
-      const loginError = document.getElementById('admin-login-error');
-
-      function showAdminPanel() {
-        if (loginOverlay) loginOverlay.style.display = 'none';
-        if (adminShell) adminShell.style.display = 'block';
-        loadUsers();
+      if (typeof firebase === 'undefined') {
+        document.getElementById('admin-login-error').style.display = 'block';
+        document.getElementById('admin-login-error').textContent = 'فشل تحميل Firebase SDK.';
+        return;
       }
 
-      function showLoginOverlay() {
-        if (adminShell) adminShell.style.display = 'none';
-        if (loginOverlay) loginOverlay.style.display = 'flex';
-        if (loginError) loginError.textContent = '';
+      if (!firebase.apps.length) {
+        firebase.initializeApp({
+          apiKey: "AIzaSyCg9nVeEj46gLkpJ0rr9wRIZfsLp6b_DBQ",
+          authDomain: "stemlingo-d6b1c.firebaseapp.com",
+          projectId: "stemlingo-d6b1c",
+          storageBucket: "stemlingo-d6b1c.firebasestorage.app",
+          messagingSenderId: "1097965625212",
+          appId: "1:1097965625212:web:90cce8782d0f43a977cef9"
+        });
       }
 
-      loginForm?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const username = (document.getElementById('login-username')?.value || '').trim();
-        const pass = (document.getElementById('login-password')?.value || '').trim();
-        const num = (document.getElementById('login-num')?.value || '').trim();
-
-        const matched = ADMINS.find(
-          a => a.username === username && a.pass === pass && String(a.num) === num
-        );
-
-        if (!matched) {
-          if (loginError) loginError.textContent = '❌ بيانات الدخول غير صحيحة';
-          return;
-        }
-
-        sessionStorage.setItem(AUTH_STORAGE_KEY, matched.username);
-        loginForm.reset();
-        if (loginError) loginError.textContent = '';
-        showAdminPanel();
-      });
-
-      document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
-        sessionStorage.removeItem(AUTH_STORAGE_KEY);
-        showLoginOverlay();
-      });
-
+      const auth = firebase.auth();
+      const db = firebase.firestore();
       let allUsers = [];
       let activeFilter = 'all';
       let searchQuery = '';
 
-      const DEFAULT_API_BASE = 'https://stem-lingo.vercel.app';
-
-      function getApiBaseUrl() {
-        const saved = (localStorage.getItem('stemlingo_admin_server_url') || '').trim().replace(/\/+$/, '');
-        if (saved) return saved;
-        const proto = window.location.protocol;
-        const host = window.location.hostname;
-        const port = window.location.port;
-        if (proto === 'file:') return DEFAULT_API_BASE;
-        if (host === 'localhost' || host === '127.0.0.1') {
-          return (port && port !== '8080') ? 'http://127.0.0.1:8080' : '';
-        }
-        if (host === 'stem-lingo.vercel.app') return '';
-        return DEFAULT_API_BASE;
-      }
-
-      let cachedLocalApiBase = null;
-      async function apiFetch(path, options = {}) {
-        const base = cachedLocalApiBase || getApiBaseUrl();
-        const primaryUrl = base ? `${base}${path}` : path;
-        const fetchOptions = Object.assign({ mode: 'cors', cache: 'no-store' }, options);
-        const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-
-        try {
-          const res = await fetch(primaryUrl, fetchOptions);
-          const ct = res.headers.get('content-type') || '';
-          if (res.status === 404 && !ct.includes('application/json') && isLocal) {
-            throw new Error('Static server 404');
-          }
-          return res;
-        } catch (firstErr) {
-          if (isLocal) {
-            const candidates = [
-              'http://127.0.0.1:8080',
-              'http://localhost:8080',
-              'http://127.0.0.1:5000',
-              'http://localhost:5000',
-              'http://127.0.0.1:3000',
-              'http://127.0.0.1:8000'
-            ];
-            for (const cand of candidates) {
-              if (cand === base) continue;
-              try {
-                const r = await fetch(`${cand}${path}`, fetchOptions);
-                const ct2 = r.headers.get('content-type') || '';
-                if (ct2.includes('application/json')) {
-                  cachedLocalApiBase = cand;
-                  return r;
-                }
-              } catch (e) {}
-            }
-          }
-          throw firstErr;
-        }
-      }
-
-      function loadLocalFallbackUsers() {
-        const map = new Map();
-        ['stemlingo_users_registry', 'stemlingo_my_device_accounts'].forEach(key => {
-          try {
-            const raw = localStorage.getItem(key);
-            if (!raw) return;
-            const arr = JSON.parse(raw);
-            if (!Array.isArray(arr)) return;
-            arr.forEach(u => {
-              if (!u || !u.id) return;
-              let xp = 0, streak = 0, completedLevels = 0;
-              if (u.stores) {
-                Object.values(u.stores).forEach(prog => {
-                  if (!prog) return;
-                  Object.values(prog).forEach(g => {
-                    if (!g) return;
-                    xp += g.xp || 0;
-                    streak = Math.max(streak, g.streak || 0);
-                    completedLevels += Object.keys(g.progress || {}).length;
-                  });
-                });
-              }
-              map.set(u.id, {
-                id: u.id,
-                name: u.name || 'Student',
-                grade: u.grade || 'Grade 10',
-                program: u.program || 'STEM',
-                xp,
-                streak,
-                completedLevels
-              });
+      function calcStats(u) {
+        let xp = 0, streak = 0, completedLevels = 0;
+        if (u.stores) {
+          Object.values(u.stores).forEach(prog => {
+            if (!prog) return;
+            Object.values(prog).forEach(g => {
+              if (!g) return;
+              xp += g.xp || 0;
+              streak = Math.max(streak, g.streak || 0);
+              completedLevels += Object.keys(g.progress || {}).length;
             });
-          } catch (e) {}
-        });
-        return Array.from(map.values());
+          });
+        }
+        return { xp: xp || u.xp || 0, streak: streak || u.streak || 0, completedLevels };
       }
 
       function renderUsers() {
         const container = document.getElementById('admin-users-list-container');
-        if (!container) return;
-
         let filtered = allUsers.filter(u => {
-          if (activeFilter === 'STEM' || activeFilter === 'Baccalaureate') {
-            return (u.program || 'STEM') === activeFilter;
-          }
-          if (activeFilter.startsWith('Grade')) {
-            return (u.grade || 'Grade 10') === activeFilter;
-          }
+          if (activeFilter === 'STEM' || activeFilter === 'Baccalaureate') return (u.program || 'STEM') === activeFilter;
+          if (activeFilter.startsWith('Grade')) return (u.grade || 'Grade 10') === activeFilter;
           return true;
         });
-
         if (searchQuery.trim()) {
           const q = searchQuery.trim().toLowerCase();
-          filtered = filtered.filter(u => (u.name || '').toLowerCase().includes(q));
+          filtered = filtered.filter(u => (u.name || '').toLowerCase().includes(q) || (u.phone || '').includes(q));
         }
-
         if (filtered.length === 0) {
-          container.innerHTML = `
-            <div style="text-align:center; padding:40px; background:var(--card); border:1px solid var(--border); border-radius:16px;">
-              <div style="font-size:32px; margin-bottom:8px;">🔍</div>
-              <div style="font-size:15px; font-weight:700;">لا توجد نتائج مطابقة</div>
-            </div>
-          `;
+          container.innerHTML = `<div style="text-align:center; padding:40px; background:var(--card); border:1px solid var(--border); border-radius:16px;">لا توجد نتائج مطابقة</div>`;
           return;
         }
-
         container.innerHTML = filtered.map(u => {
+          const s = calcStats(u);
           const initials = (u.name || 'S').trim().charAt(0).toUpperCase();
           return `
             <div class="admin-user-card">
               <div style="display:flex; align-items:center; gap:14px;">
-                <div style="width:46px; height:46px; border-radius:50%; background:rgba(88,204,2,0.15); border:2px solid var(--green); color:var(--green); display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900;">
-                  ${initials}
-                </div>
+                <div style="width:46px; height:46px; border-radius:50%; background:rgba(88,204,2,0.15); border:2px solid var(--green); color:var(--green); display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900;">${initials}</div>
                 <div>
-                  <div style="font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span>${u.name || 'Student'}</span>
-                    <span style="font-size:11px; background:rgba(255,255,255,0.08); padding:2px 8px; border-radius:6px; color:var(--text-muted);">
-                      ${u.grade || 'Grade 10'} • ${u.program || 'STEM'}
-                    </span>
-                  </div>
-                  <div style="font-size:13px; color:var(--text-muted); margin-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
-                    <span>💎 ${u.xp || 0} XP</span>
-                    <span>•</span>
-                    <span>🔥 ستريك: ${u.streak || 0}</span>
-                    <span>•</span>
-                    <span>🎯 مستويات: ${u.completedLevels || 0}</span>
-                  </div>
+                  <div style="font-size:16px; font-weight:800;">${u.name || 'Student'} <span style="font-size:11px; background:rgba(255,255,255,0.08); padding:2px 8px; border-radius:6px; color:var(--text-muted);">${u.grade || 'Grade 10'} • ${u.program || 'STEM'}</span></div>
+                  <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">📱 ${u.phone || '—'} • 💎 ${s.xp} XP • 🔥 ${s.streak} • 🎯 ${s.completedLevels}</div>
                 </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-action btn-blue btn-edit-grade" data-uid="${u.id}">✏️ تعديل الصف</button>
+                <button class="btn-action btn-red btn-del-user" data-uid="${u.id}" data-name="${u.name || 'Student'}">🗑️ حذف</button>
               </div>
             </div>
           `;
         }).join('');
+
+        container.querySelectorAll('.btn-edit-grade').forEach(btn => {
+          btn.onclick = async () => {
+            const uid = btn.dataset.uid;
+            const newGrade = prompt('أدخل الصف الجديد (Grade 10 / Grade 11 / Grade 12):', 'Grade 10');
+            if (!newGrade) return;
+            await db.collection('users').doc(uid).update({ grade: newGrade.trim() });
+            await db.collection('leaderboard').doc(uid).set({ grade: newGrade.trim() }, { merge: true });
+            loadUsers();
+          };
+        });
+
+        container.querySelectorAll('.btn-del-user').forEach(btn => {
+          btn.onclick = async () => {
+            const uid = btn.dataset.uid;
+            if (!confirm(`هل أنت متأكد من حذف حساب "${btn.dataset.name}"؟`)) return;
+            await db.collection('users').doc(uid).delete();
+            await db.collection('leaderboard').doc(uid).delete().catch(() => {});
+            loadUsers();
+          };
+        });
       }
 
       async function loadUsers() {
-        const container = document.getElementById('admin-users-list-container');
-        try {
-          const res = await apiFetch('/api/leaderboard');
-          const data = await res.json();
-          if (!res.ok || !data.success) {
-            throw new Error(data.error || 'تعذر تحميل البيانات');
-          }
-          allUsers = data.leaderboard || [];
-        } catch (err) {
-          allUsers = loadLocalFallbackUsers();
-          if (allUsers.length === 0 && container) {
-            container.innerHTML = `<div style="text-align:center; color:var(--orange); padding:30px;">⚠️ أدخل رابط سيرفر المنصة الرئيسي في الخانة أعلاه ثم اضغط اتصال.</div>`;
-          }
-        }
-
+        const snap = await db.collection('users').get();
+        allUsers = snap.docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
         document.getElementById('admin-stat-total-users').textContent = allUsers.length;
         document.getElementById('admin-stat-stem-users').textContent = allUsers.filter(u => (u.program || 'STEM') === 'STEM').length;
         document.getElementById('admin-stat-bac-users').textContent = allUsers.filter(u => u.program === 'Baccalaureate').length;
-        document.getElementById('admin-stat-total-xp').textContent = allUsers.reduce((acc, u) => acc + (u.xp || 0), 0) + ' 💎';
-
-        if (allUsers.length > 0) renderUsers();
-      }
-
-      document.getElementById('admin-search-input')?.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
+        document.getElementById('admin-stat-total-xp').textContent = allUsers.reduce((acc, u) => acc + calcStats(u).xp, 0) + ' 💎';
         renderUsers();
-      });
-
-      document.querySelectorAll('#admin-filter-pills .filter-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          document.querySelectorAll('#admin-filter-pills .filter-pill').forEach(p => p.classList.remove('active'));
-          pill.classList.add('active');
-          activeFilter = pill.dataset.adminFilter;
-          renderUsers();
-        });
-      });
-
-      const serverInput = document.getElementById('admin-server-url');
-      if (serverInput) {
-        serverInput.value = localStorage.getItem('stemlingo_admin_server_url') || DEFAULT_API_BASE;
       }
-      document.getElementById('btn-admin-connect')?.addEventListener('click', () => {
-        const val = (serverInput?.value || '').trim().replace(/\/+$/, '');
-        if (val) localStorage.setItem('stemlingo_admin_server_url', val);
-        else localStorage.removeItem('stemlingo_admin_server_url');
-        cachedLocalApiBase = null;
+
+      auth.onAuthStateChanged(async (user) => {
+        const loginView = document.getElementById('admin-login-view');
+        const dashView = document.getElementById('admin-dashboard-view');
+        const errEl = document.getElementById('admin-login-error');
+        if (!user) {
+          loginView.style.display = 'block';
+          dashView.style.display = 'none';
+          return;
+        }
+        let isAdmin = false;
+        try {
+          const tokenRes = await user.getIdTokenResult(true);
+          if (tokenRes.claims && tokenRes.claims.admin === true) isAdmin = true;
+        } catch (e) {}
+        if (!isAdmin) {
+          try {
+            const adminDoc = await db.collection('admins').doc(user.uid).get();
+            if (adminDoc.exists && adminDoc.data().admin === true) isAdmin = true;
+          } catch (e) {}
+        }
+        if (!isAdmin) {
+          await auth.signOut();
+          errEl.style.display = 'block';
+          errEl.textContent = 'غير مصرح: هذا الحساب لا يملك صلاحية الإدارة.';
+          return;
+        }
+        loginView.style.display = 'none';
+        dashView.style.display = 'block';
+        document.getElementById('admin-user-label').textContent = `مسجل كـ: ${user.email}`;
         loadUsers();
       });
 
-      document.getElementById('btn-admin-refresh')?.addEventListener('click', loadUsers);
-      document.getElementById('btn-admin-export')?.addEventListener('click', () => {
+      document.getElementById('admin-login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('admin-login-error');
+        errEl.style.display = 'none';
+        try {
+          await auth.signInWithEmailAndPassword(
+            document.getElementById('admin-email').value.trim(),
+            document.getElementById('admin-password').value
+          );
+        } catch (err) {
+          errEl.style.display = 'block';
+          errEl.textContent = err.message;
+        }
+      };
+
+      document.getElementById('btn-admin-logout').onclick = () => auth.signOut();
+      document.getElementById('btn-admin-refresh').onclick = loadUsers;
+      document.getElementById('btn-admin-export').onclick = () => {
         const blob = new Blob([JSON.stringify({ users: allUsers }, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `STEMlingo_Users_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `STEMlingo_Firestore_Users_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
+      };
+      document.getElementById('admin-search-input').oninput = (e) => { searchQuery = e.target.value; renderUsers(); };
+      document.querySelectorAll('#admin-filter-pills .filter-pill').forEach(pill => {
+        pill.onclick = () => {
+          document.querySelectorAll('#admin-filter-pills .filter-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeFilter = pill.dataset.adminFilter;
+          renderUsers();
+        };
       });
-
-      if (sessionStorage.getItem(AUTH_STORAGE_KEY)) {
-        showAdminPanel();
-      } else {
-        showLoginOverlay();
-      }
     })();
   </script>
 </body>
