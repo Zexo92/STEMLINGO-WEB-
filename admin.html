@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEMlingo — Admin Panel</title>
+  <link rel="icon" type="image/svg+xml" href="stemlingo_logo.svg?v=2">
+  <link rel="stylesheet" href="style.css?v=20261129a">
+  <style>
+    body {
+      background: var(--bg, #131F24);
+      color: var(--text, #FFFFFF);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 24px 16px 60px;
+      min-height: 100vh;
+    }
+    .admin-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .admin-header {
+      background: linear-gradient(135deg, rgba(255,200,0,0.16), rgba(88,204,2,0.10));
+      border: 2px solid var(--gold, #FFC800);
+      border-radius: 22px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .admin-stat-card {
+      background: var(--card, #1A2B32);
+      border: 1.5px solid var(--border, #2B424C);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+    .admin-stat-val {
+      font-size: 30px;
+      font-weight: 900;
+    }
+    .admin-stat-lbl {
+      font-size: 13px;
+      color: var(--text-muted, #94A3B8);
+      margin-top: 4px;
+    }
+    .admin-controls {
+      background: var(--card, #1A2B32);
+      border: 1px solid var(--border, #2B424C);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .admin-users-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .admin-user-card {
+      background: var(--card, #1A2B32);
+      border: 1.5px solid var(--border, #2B424C);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <div class="admin-header">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div style="width:56px; height:56px; border-radius:16px; background:rgba(255,200,0,0.18); border:2px solid var(--gold, #FFC800); display:flex; align-items:center; justify-content:center; font-size:30px;">
+          👑
+        </div>
+        <div>
+          <div style="font-size:22px; font-weight:900; color:var(--gold, #FFC800); display:flex; align-items:center; gap:8px;">
+            <span>لوحة تحكم الإدارة — STEMlingo</span>
+            <span style="font-size:11px; background:var(--gold, #FFC800); color:#000; padding:2px 8px; border-radius:8px; font-weight:900;">ADMIN</span>
+          </div>
+          <div style="font-size:13px; color:var(--text-muted, #94A3B8); margin-top:4px;">
+            صفحة إدارة مستقلة خارج تطبيق الطلاب الرئيسي
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-action btn-outline" id="btn-admin-refresh" style="font-size:13px; padding:10px 16px; border-radius:12px;">
+          🔄 تحديث البيانات
+        </button>
+        <button class="btn-action btn-outline" id="btn-admin-export" style="font-size:13px; padding:10px 16px; border-radius:12px;">
+          💾 تصدير JSON
+        </button>
+        <a href="index.html" class="btn-action btn-blue" style="font-size:13px; padding:10px 16px; border-radius:12px; text-decoration:none;">
+          🏠 العودة للمنصة
+        </a>
+      </div>
+    </div>
+
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div class="admin-stat-val" id="admin-stat-total-users" style="color:var(--green, #58CC02);">0</div>
+        <div class="admin-stat-lbl">إجمالي الطلاب المسجلين</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-val" id="admin-stat-stem-users" style="color:var(--cyan, #31D7D0);">0</div>
+        <div class="admin-stat-lbl">طلاب نظام STEM</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-val" id="admin-stat-bac-users" style="color:var(--blue, #1CB0F6);">0</div>
+        <div class="admin-stat-lbl">طلاب الثانوية العامة</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-val" id="admin-stat-total-xp" style="color:var(--gold, #FFC800);">0 💎</div>
+        <div class="admin-stat-lbl">إجمالي الـ XP المكتسب</div>
+      </div>
+    </div>
+
+    <div class="admin-controls">
+      <div style="flex:1; min-width:240px;">
+        <input type="text" id="admin-search-input" class="auth-input" placeholder="🔍 ابحث باسم الطالب..." style="padding:10px 14px; font-size:14px; border-radius:12px; width:100%;">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="url" id="admin-server-url" class="auth-input" placeholder="🌐 رابط السيرفر (مثال: https://your-domain.vercel.app)" style="padding:9px 12px; font-size:13px; border-radius:10px; min-width:250px;" dir="ltr">
+        <button class="btn-action btn-blue" id="btn-admin-connect" style="font-size:12px; padding:9px 14px; border-radius:10px;">اتصال</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;" id="admin-filter-pills">
+        <button class="filter-pill active" data-admin-filter="all">الكل</button>
+        <button class="filter-pill" data-admin-filter="STEM">STEM</button>
+        <button class="filter-pill" data-admin-filter="Baccalaureate">ثانوية عامة</button>
+        <button class="filter-pill" data-admin-filter="Grade 10">G10</button>
+        <button class="filter-pill" data-admin-filter="Grade 11">G11</button>
+        <button class="filter-pill" data-admin-filter="Grade 12">G12</button>
+      </div>
+    </div>
+
+    <div id="admin-users-list-container" class="admin-users-list">
+      <div style="text-align:center; padding:40px; color:var(--text-muted, #94A3B8);">
+        جاري تحميل بيانات الطلاب... ⏳
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let allUsers = [];
+      let activeFilter = 'all';
+      let searchQuery = '';
+
+      function getApiBaseUrl() {
+        const saved = (localStorage.getItem('stemlingo_admin_server_url') || '').trim().replace(/\/+$/, '');
+        if (saved) return saved;
+        const proto = window.location.protocol;
+        const host = window.location.hostname;
+        const port = window.location.port;
+        if (proto === 'file:') return 'http://127.0.0.1:8080';
+        if ((host === 'localhost' || host === '127.0.0.1') && port && port !== '8080') return 'http://127.0.0.1:8080';
+        if (proto === 'http:' || proto === 'https:') return '';
+        return 'http://127.0.0.1:8080';
+      }
+
+      let cachedLocalApiBase = null;
+      async function apiFetch(path, options = {}) {
+        const base = cachedLocalApiBase || getApiBaseUrl();
+        const primaryUrl = base ? `${base}${path}` : path;
+        const fetchOptions = Object.assign({ mode: 'cors', cache: 'no-store' }, options);
+        const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+        try {
+          const res = await fetch(primaryUrl, fetchOptions);
+          const ct = res.headers.get('content-type') || '';
+          if (res.status === 404 && !ct.includes('application/json') && isLocal) {
+            throw new Error('Static server 404');
+          }
+          return res;
+        } catch (firstErr) {
+          if (isLocal) {
+            const candidates = [
+              'http://127.0.0.1:8080',
+              'http://localhost:8080',
+              'http://127.0.0.1:5000',
+              'http://localhost:5000',
+              'http://127.0.0.1:3000',
+              'http://127.0.0.1:8000'
+            ];
+            for (const cand of candidates) {
+              if (cand === base) continue;
+              try {
+                const r = await fetch(`${cand}${path}`, fetchOptions);
+                const ct2 = r.headers.get('content-type') || '';
+                if (ct2.includes('application/json')) {
+                  cachedLocalApiBase = cand;
+                  return r;
+                }
+              } catch (e) {}
+            }
+          }
+          throw firstErr;
+        }
+      }
+
+      function loadLocalFallbackUsers() {
+        const map = new Map();
+        ['stemlingo_users_registry', 'stemlingo_my_device_accounts'].forEach(key => {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return;
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return;
+            arr.forEach(u => {
+              if (!u || !u.id) return;
+              let xp = 0, streak = 0, completedLevels = 0;
+              if (u.stores) {
+                Object.values(u.stores).forEach(prog => {
+                  if (!prog) return;
+                  Object.values(prog).forEach(g => {
+                    if (!g) return;
+                    xp += g.xp || 0;
+                    streak = Math.max(streak, g.streak || 0);
+                    completedLevels += Object.keys(g.progress || {}).length;
+                  });
+                });
+              }
+              map.set(u.id, {
+                id: u.id,
+                name: u.name || 'Student',
+                grade: u.grade || 'Grade 10',
+                program: u.program || 'STEM',
+                xp,
+                streak,
+                completedLevels
+              });
+            });
+          } catch (e) {}
+        });
+        return Array.from(map.values());
+      }
+
+      function renderUsers() {
+        const container = document.getElementById('admin-users-list-container');
+        if (!container) return;
+
+        let filtered = allUsers.filter(u => {
+          if (activeFilter === 'STEM' || activeFilter === 'Baccalaureate') {
+            return (u.program || 'STEM') === activeFilter;
+          }
+          if (activeFilter.startsWith('Grade')) {
+            return (u.grade || 'Grade 10') === activeFilter;
+          }
+          return true;
+        });
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.trim().toLowerCase();
+          filtered = filtered.filter(u => (u.name || '').toLowerCase().includes(q));
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div style="text-align:center; padding:40px; background:var(--card, #1A2B32); border:1px solid var(--border, #2B424C); border-radius:16px;">
+              <div style="font-size:32px; margin-bottom:8px;">🔍</div>
+              <div style="font-size:15px; font-weight:700;">لا توجد نتائج مطابقة</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(u => {
+          const initials = (u.name || 'S').trim().charAt(0).toUpperCase();
+          return `
+            <div class="admin-user-card">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <div style="width:46px; height:46px; border-radius:50%; background:rgba(88,204,2,0.15); border:2px solid var(--green, #58CC02); color:var(--green, #58CC02); display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900;">
+                  ${initials}
+                </div>
+                <div>
+                  <div style="font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span>${u.name || 'Student'}</span>
+                    <span style="font-size:11px; background:rgba(255,255,255,0.08); padding:2px 8px; border-radius:6px; color:var(--text-muted, #94A3B8);">
+                      ${u.grade || 'Grade 10'} • ${u.program || 'STEM'}
+                    </span>
+                  </div>
+                  <div style="font-size:13px; color:var(--text-muted, #94A3B8); margin-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
+                    <span>💎 ${u.xp || 0} XP</span>
+                    <span>•</span>
+                    <span>🔥 ستريك: ${u.streak || 0}</span>
+                    <span>•</span>
+                    <span>🎯 مستويات: ${u.completedLevels || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function loadUsers() {
+        const container = document.getElementById('admin-users-list-container');
+        try {
+          const res = await apiFetch('/api/leaderboard');
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'تعذر تحميل البيانات');
+          }
+          allUsers = data.leaderboard || [];
+        } catch (err) {
+          allUsers = loadLocalFallbackUsers();
+          if (allUsers.length === 0 && container) {
+            container.innerHTML = `<div style="text-align:center; color:var(--orange, #FF9F43); padding:30px;">⚠️ السيرفر غير متصل حالياً ولا توجد حسابات محفوظة محلياً. شغّل السيرفر بـ <code>npm start</code> ثم اضغط تحديث.</div>`;
+          }
+        }
+
+        document.getElementById('admin-stat-total-users').textContent = allUsers.length;
+        document.getElementById('admin-stat-stem-users').textContent = allUsers.filter(u => (u.program || 'STEM') === 'STEM').length;
+        document.getElementById('admin-stat-bac-users').textContent = allUsers.filter(u => u.program === 'Baccalaureate').length;
+        document.getElementById('admin-stat-total-xp').textContent = allUsers.reduce((acc, u) => acc + (u.xp || 0), 0) + ' 💎';
+
+        if (allUsers.length > 0) renderUsers();
+      }
+
+      document.getElementById('admin-search-input')?.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderUsers();
+      });
+
+      document.querySelectorAll('#admin-filter-pills .filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#admin-filter-pills .filter-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeFilter = pill.dataset.adminFilter;
+          renderUsers();
+        });
+      });
+
+      const serverInput = document.getElementById('admin-server-url');
+      if (serverInput) {
+        serverInput.value = localStorage.getItem('stemlingo_admin_server_url') || '';
+      }
+      document.getElementById('btn-admin-connect')?.addEventListener('click', () => {
+        const val = (serverInput?.value || '').trim().replace(/\/+$/, '');
+        if (val) localStorage.setItem('stemlingo_admin_server_url', val);
+        else localStorage.removeItem('stemlingo_admin_server_url');
+        cachedLocalApiBase = null;
+        loadUsers();
+      });
+
+      document.getElementById('btn-admin-refresh')?.addEventListener('click', loadUsers);
+      document.getElementById('btn-admin-export')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ users: allUsers }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `STEMlingo_Users_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      });
+
+      loadUsers();
+    })();
+  </script>
+</body>
+</html>
