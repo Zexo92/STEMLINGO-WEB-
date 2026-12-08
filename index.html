@@ -305,13 +305,29 @@
       }
 
       async function loadUsers() {
-        const snap = await db.collection('users').get();
-        allUsers = snap.docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
-        document.getElementById('admin-stat-total-users').textContent = allUsers.length;
-        document.getElementById('admin-stat-stem-users').textContent = allUsers.filter(u => (u.program || 'STEM') === 'STEM').length;
-        document.getElementById('admin-stat-bac-users').textContent = allUsers.filter(u => u.program === 'Baccalaureate').length;
-        document.getElementById('admin-stat-total-xp').textContent = allUsers.reduce((acc, u) => acc + calcStats(u).xp, 0) + ' 💎';
-        renderUsers();
+        const container = document.getElementById('admin-users-list-container');
+        if (container) {
+          container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">جاري تحميل بيانات الطلاب من Firestore... ⏳</div>`;
+        }
+        try {
+          const snap = await db.collection('users').get();
+          allUsers = snap.docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
+          document.getElementById('admin-stat-total-users').textContent = allUsers.length;
+          document.getElementById('admin-stat-stem-users').textContent = allUsers.filter(u => (u.program || 'STEM') === 'STEM').length;
+          document.getElementById('admin-stat-bac-users').textContent = allUsers.filter(u => u.program === 'Baccalaureate').length;
+          document.getElementById('admin-stat-total-xp').textContent = allUsers.reduce((acc, u) => acc + calcStats(u).xp, 0) + ' 💎';
+          if (allUsers.length === 0) {
+            if (container) {
+              container.innerHTML = `<div style="text-align:center; padding:40px; background:var(--card); border:1px solid var(--border); border-radius:16px; color:var(--text-muted);">لا يوجد طلاب مسجلون في Firestore بعد (0 طلاب).</div>`;
+            }
+            return;
+          }
+          renderUsers();
+        } catch (err) {
+          if (container) {
+            container.innerHTML = `<div style="text-align:center; padding:30px; background:var(--card); border:1.5px solid var(--red); border-radius:16px; color:var(--red);">تعذر جلب البيانات من Firestore: ${err.message || err}</div>`;
+          }
+        }
       }
 
       auth.onAuthStateChanged(async (user) => {
