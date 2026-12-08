@@ -285,21 +285,42 @@
         container.querySelectorAll('.btn-edit-grade').forEach(btn => {
           btn.onclick = async () => {
             const uid = btn.dataset.uid;
-            const newGrade = prompt('أدخل الصف الجديد (Grade 10 / Grade 11 / Grade 12):', 'Grade 10');
+            const userObj = allUsers.find(x => x.id === uid);
+            const newGrade = prompt('أدخل الصف الجديد (Grade 10 / Grade 11 / Grade 12):', (userObj && userObj.grade) || 'Grade 10');
             if (!newGrade) return;
-            await db.collection('users').doc(uid).update({ grade: newGrade.trim() });
-            await db.collection('leaderboard').doc(uid).set({ grade: newGrade.trim() }, { merge: true });
-            loadUsers();
+            try {
+              const payload = { grade: newGrade.trim() };
+              if (userObj && userObj._source === 'redis') {
+                await db.collection('users').doc(uid).set(Object.assign({}, userObj, payload), { merge: true });
+              } else {
+                await db.collection('users').doc(uid).update(payload);
+              }
+              await db.collection('leaderboard').doc(uid).set(payload, { merge: true });
+              alert('تم تحديث الصف بنجاح ✓');
+              loadUsers();
+            } catch (err) {
+              alert('فشل التعديل: ' + (err.message || err));
+            }
           };
         });
 
         container.querySelectorAll('.btn-del-user').forEach(btn => {
           btn.onclick = async () => {
             const uid = btn.dataset.uid;
+            const userObj = allUsers.find(x => x.id === uid);
             if (!confirm(`هل أنت متأكد من حذف حساب "${btn.dataset.name}"؟`)) return;
-            await db.collection('users').doc(uid).delete();
-            await db.collection('leaderboard').doc(uid).delete().catch(() => {});
-            loadUsers();
+            try {
+              if (userObj && userObj._source === 'redis') {
+                alert('هذا الحساب مخزن على سيرفر Redis القديم وليس Firestore. لحذفه نهائياً استخدم أداة الصيانة (ops CLI) أو احذفه من لوحة Upstash.');
+                return;
+              }
+              await db.collection('users').doc(uid).delete();
+              await db.collection('leaderboard').doc(uid).delete().catch(() => {});
+              alert('تم حذف الحساب بنجاح ✓');
+              loadUsers();
+            } catch (err) {
+              alert('فشل الحذف: ' + (err.message || err));
+            }
           };
         });
       }
